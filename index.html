@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EMI Affordability Calculator · The Wealth Blueprint</title>
+<meta name="description" content="How much home-loan EMI can your family comfortably afford? A free, private calculator from The Wealth Blueprint. Nothing leaves your device.">
+<meta name="theme-color" content="#101827">
+<style>
+  :root {
+    --navy: #101827; --navy2: #182235; --panel: #1a2332; --panel2: #243046; --line: #2e3b54;
+    --orange: #EC6601; --teal: #009999; --teal2: #36b8a0; --gold: #d9ad58; --white: #f5f5f5;
+    --muted: #96a2b4; --green: #5cc87a; --amber: #f2ac3a; --red: #e2685c;
+    --r: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--navy); color: var(--white);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; }
+  body { background: radial-gradient(1200px 600px at 70% -10%, #2a2f45 0%, var(--navy) 60%) fixed; }
+  a { color: var(--teal2); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display: flex; align-items: center; gap: 14px; margin: 4px 0 18px; }
+  .logo { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--gold); display: grid; place-items: center;
+    font-weight: 800; color: var(--gold); letter-spacing: -1px; flex: none; }
+  .brand { font-size: 13px; letter-spacing: 3px; color: var(--gold); font-weight: 700; }
+  h1 { font-size: clamp(24px, 4.2vw, 40px); margin: 2px 0 0; line-height: 1.1; }
+  h1 span { color: var(--orange); }
+  .lead { color: var(--muted); margin: 6px 0 18px; max-width: 760px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,.28); }
+  .card h2 { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .field { padding: 10px 0 12px; border-bottom: 1px dashed #2b374d; }
+  .field:last-child { border-bottom: 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; margin-left: auto; }
+  html, body { overflow-x: hidden; }
+  .card, .tile { min-width: 0; }
+  label { font-weight: 600; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .num { width: 150px; background: #0f1724; color: var(--white); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 10px; font: 700 16px/1.2 inherit; text-align: right; max-width: 46vw; }
+  .num:focus { outline: 2px solid var(--teal); }
+  .pre { color: var(--muted); font-weight: 700; }
+  .pre:empty { display: none; }
+  input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--orange); height: 28px; }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--teal2); font-weight: 700; padding: 6px 0; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+  button { background: var(--panel2); color: var(--white); border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px; font-weight: 700; cursor: pointer; }
+  button.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .results { position: sticky; top: 12px; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .hero { grid-template-columns: 1fr; } }
+  .tile { background: #121b2a; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .tile .k { color: var(--muted); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+  .tile .v { font-size: clamp(22px, 3.4vw, 30px); font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.4; }
+  .tile.big { grid-column: 1 / -1; border-color: #3b4a66; background: linear-gradient(135deg, #14273a, #121b2a); }
+  .tile.big .v { font-size: clamp(30px, 5vw, 44px); color: var(--teal2); }
+  .gold { color: var(--gold); } .orange { color: var(--orange); } .teal { color: var(--teal2); }
+  .rangebar { position: relative; height: 14px; border-radius: 7px; background: #24324a; margin: 14px 0 6px; overflow: hidden; }
+  .rangebar i { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, var(--teal), var(--green)); border-radius: 7px;
+    transition: left .5s, width .5s; }
+  .rangebar b { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--orange); transition: left .5s; }
+  .meter { display: grid; grid-template-columns: 210px 1fr; gap: 14px; align-items: center; margin-top: 12px; }
+  @media (max-width: 520px) { .meter { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .verdict { font-size: 24px; font-weight: 800; }
+  .verdict small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 4px; line-height: 1.45; }
+  .why { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .why b { color: var(--white); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 8px 0 0; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #243047; font-size: 14px; }
+  .steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .steps li span:last-child { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .steps li.total::before { background: var(--orange); content: "="; }
+  .warn { background: #3a2a12; border: 1px solid #6b4a16; color: #ffd9a0; border-radius: 12px; padding: 10px 12px;
+    font-size: 13.5px; margin-top: 12px; display: none; }
+  footer { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 22px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .flash { animation: flash .6s ease; }
+  @keyframes flash { 0% { text-shadow: 0 0 0 transparent; } 30% { text-shadow: 0 0 18px rgba(236,102,1,.7); } 100% { text-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">WB</div>
+    <div>
+      <div class="brand">THE WEALTH BLUEPRINT</div>
+      <h1>How much <span>EMI</span> can you actually afford?</h1>
+    </div>
+  </header>
+  <p class="lead">Banks tell you how much you <b>can borrow</b>. This tool estimates how much your family can <b>comfortably repay</b>,
+    after your real life, your goals and a safety buffer, and after a rate-rise stress test. Everything runs on your device; nothing is sent anywhere.</p>
+
+  <div class="grid">
+    <!-- ======================= INPUTS ======================= -->
+    <section class="card" aria-label="Your numbers">
+      <h2>Your numbers (per month)</h2>
+      <div class="btns">
+        <button class="primary" id="btnRahul" type="button">Load Rahul's example</button>
+        <button id="btnReset" type="button">Clear</button>
+      </div>
+      <div id="fields"></div>
+      <details id="more">
+        <summary>More details and assumptions (all editable)</summary>
+        <div id="fields2"></div>
+      </details>
+    </section>
+
+    <!-- ======================= RESULTS ======================= -->
+    <section class="results" aria-live="polite">
+      <div class="card">
+        <h2>Your result</h2>
+        <div class="hero">
+          <div class="tile big">
+            <div class="k">Estimated affordable home loan</div>
+            <div class="v" id="oLoan">₹0</div>
+            <div class="s" id="oLoanS">Loan size whose EMI still fits your budget if the rate rises.</div>
+          </div>
+          <div class="tile">
+            <div class="k">Comfortable EMI range</div>
+            <div class="v gold" id="oRange">₹0 – ₹0</div>
+            <div class="rangebar" aria-hidden="true"><i id="rbFill"></i><b id="rbMax"></b></div>
+            <div class="s">Orange line = your maximum EMI.</div>
+          </div>
+          <div class="tile">
+            <div class="k">Maximum EMI capacity</div>
+            <div class="v orange" id="oMax">₹0</div>
+            <div class="s">What is left after living costs, existing EMIs, investments and your safety buffer.</div>
+          </div>
+          <div class="tile">
+            <div class="k">Monthly surplus after EMI</div>
+            <div class="v teal" id="oSurplus">₹0</div>
+            <div class="s">Includes your safety buffer, at the affordable loan's EMI.</div>
+          </div>
+          <div class="tile">
+            <div class="k">Total interest payable</div>
+            <div class="v" id="oInterest">₹0</div>
+            <div class="s" id="oInterestS">On the affordable loan over the full tenure.</div>
+          </div>
+        </div>
+
+        <div class="meter">
+          <svg id="gauge" viewBox="0 0 220 130" width="210" height="124" role="img" aria-label="Financial stress meter">
+            <path d="M20 115 A90 90 0 0 1 65 37" stroke="#5cc87a" stroke-width="22" fill="none"/>
+            <path d="M68 35 A90 90 0 0 1 152 35" stroke="#f2ac3a" stroke-width="22" fill="none"/>
+            <path d="M155 37 A90 90 0 0 1 200 115" stroke="#e2685c" stroke-width="22" fill="none"/>
+            <g id="needle" style="transition: transform .7s cubic-bezier(.3,1.6,.5,1); transform-origin: 110px 115px;">
+              <line x1="110" y1="115" x2="110" y2="42" stroke="#f5f5f5" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <circle cx="110" cy="115" r="10" fill="#f5f5f5"/>
+          </svg>
+          <div>
+            <div class="k" style="color:var(--muted);font-size:12px;letter-spacing:1.5px;font-weight:700">FINANCIAL STRESS INDICATOR</div>
+            <div class="verdict" id="oVerdict">–<small id="oVerdictS"></small></div>
+          </div>
+        </div>
+        <div class="warn" id="oWarn"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>How we got there (5 steps)</h2>
+        <ol class="steps" id="steps"></ol>
+        <details>
+          <summary>What each result means</summary>
+          <div class="why" id="why"></div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p><b>Important.</b> This is an educational estimate, not financial advice or a loan offer. Lenders use their own eligibility rules,
+      and your actual rate, fees, stamp duty, insurance and living costs will differ. The safety buffer, per-dependent buffer and
+      stress-test values are adjustable assumptions, not universal rules. Rahul's example is a fictional, illustrative case from the video
+      "How Much EMI Can You Actually Afford?". Consider speaking to a qualified adviser before you borrow.</p>
+    <p>The Wealth Blueprint · @TheWealthBlueprint-sgu · Build Wealth. Design Your Future.</p>
+  </footer>
+</div>
+
+<!-- ================= ENGINE (pure functions; also unit-tested by test_calculator.js) ================= -->
+<script id="engine">
+"use strict";
+const EMI = {
+  /** EMI on principal p at annual rate (decimal) over n months (reducing balance). */
+  emi(p, annual, n) {
+    const r = annual / 12;
+    if (p <= 0 || n <= 0) return 0;
+    if (r === 0) return p / n;
+    const f = Math.pow(1 + r, n);
+    return p * r * f / (f - 1);
+  },
+  /** Loan that a monthly EMI e can repay at annual rate over n months. */
+  loanFor(e, annual, n) {
+    const r = annual / 12;
+    if (e <= 0 || n <= 0) return 0;
+    if (r === 0) return e * n;
+    return e * (1 - Math.pow(1 + r, -n)) / r;
+  },
+  /** The 5-step affordability method used in the video (all amounts monthly, rates decimal). */
+  compute(x) {
+    const n = Math.round(x.tenure * 12);
+    const income = x.income + x.spouse;
+    const living = x.household + x.upcoming + x.running;
+    const bufferPct = x.bufferBase + x.perDependent * x.dependents;
+    const buffer = income * bufferPct;
+    const cap = income - living - x.existing - x.investments - buffer;
+    const out = { n, income, living, buffer, bufferPct, cap,
+      steps: [["Take-home income (you + spouse)", income],
+              ["Minus living costs (household + upcoming + home running)", -living],
+              ["Minus existing EMIs", -x.existing],
+              ["Minus investments + safety buffer", -(x.investments + buffer)],
+              ["Maximum EMI capacity", cap]] };
+    const pos = Math.max(0, cap);
+    out.loanToday = EMI.loanFor(pos, x.rate, n);
+    out.loanStress1 = EMI.loanFor(pos, x.rate + 0.01, n);
+    out.loanStress2 = EMI.loanFor(pos, x.rate + 0.02, n);
+    out.affordable = EMI.loanFor(pos, x.rate + x.stress, n);
+    out.affordableEmi = EMI.emi(out.affordable, x.rate, n);
+    out.comfortable = [EMI.emi(out.loanStress2, x.rate, n), EMI.emi(out.loanStress1, x.rate, n)];
+    out.interest = out.affordableEmi * n - out.affordable;
+    out.surplus = pos + buffer - out.affordableEmi;
+    // stress indicator for the loan being considered (defaults to the affordable loan)
+    const L = x.consider > 0 ? x.consider : out.affordable;
+    const e0 = EMI.emi(L, x.rate, n), e1 = EMI.emi(L, x.rate + x.stress, n);
+    const left0 = cap + buffer - e0, left1 = cap + buffer - e1;
+    out.consider = { loan: L, emi: e0, emiStress: e1, left0, left1,
+      label: left1 >= buffer ? "Comfortable" : (left0 >= 0 ? "Stretched" : "Financially stressed") };
+    if (cap <= 0) out.consider.label = "Financially stressed";
+    const monthlyNeeds = x.household + x.upcoming + x.running + x.existing + e0;
+    out.emergencyMonths = monthlyNeeds > 0 ? x.emergency / monthlyNeeds : 0;
+    return out;
+  }
+};
+if (typeof module !== "undefined") module.exports = EMI;
+</script>
+
+<!-- ================= UI ================= -->
+<script>
+"use strict";
+const RAHUL = { income: 150000, spouse: 50000, existing: 15000, household: 55000, dependents: 1, investments: 25000,
+  emergency: 400000, rate: 8.5, tenure: 20, upcoming: 25000, running: 6500, bufferBase: 10, perDependent: 2.5,
+  stress: 1, consider: 7500000 };
+const BLANK = { income: 100000, spouse: 0, existing: 0, household: 40000, dependents: 0, investments: 10000,
+  emergency: 300000, rate: 8.5, tenure: 20, upcoming: 0, running: 4000, bufferBase: 10, perDependent: 2.5,
+  stress: 1, consider: 0 };
+
+const F = [ // id, label, hint, min, max, step, prefix/suffix, group
+  ["income", "Your monthly take-home income", "In-hand salary after tax and deductions (not CTC).", 0, 1000000, 1000, "₹", 1],
+  ["spouse", "Spouse's take-home income", "Leave 0 if you would rather not depend on it.", 0, 1000000, 1000, "₹", 1],
+  ["existing", "Existing EMIs", "Car, personal, education loans, credit-card EMIs…", 0, 500000, 500, "₹", 1],
+  ["household", "Household expenses", "Groceries, rent you'll still pay, bills, school fees, help, transport…", 0, 600000, 1000, "₹", 1],
+  ["dependents", "Dependents", "Children, parents or others who rely on your income. Each adds to your safety buffer.", 0, 8, 1, "", 1],
+  ["investments", "Monthly investments (SIPs)", "What you want to keep investing. Don't plan to stop it for an EMI.", 0, 500000, 1000, "₹", 1],
+  ["emergency", "Emergency savings", "Cash you will still have AFTER the down payment and stamp duty.", 0, 10000000, 10000, "₹", 1],
+  ["rate", "Interest rate (% a year)", "Your expected home-loan rate today.", 5, 15, 0.05, "%", 1],
+  ["tenure", "Loan tenure (years)", "Longer tenures lower the EMI but raise total interest.", 5, 30, 1, "yrs", 1],
+  ["upcoming", "Known upcoming costs / month", "Costs you can already see coming, e.g. a baby's childcare.", 0, 300000, 1000, "₹", 2],
+  ["running", "Home running costs / month", "Maintenance, property tax, home insurance for the new home.", 0, 100000, 500, "₹", 2],
+  ["bufferBase", "Safety buffer: % of income", "Money kept free each month for surprises. Your choice; 10% is used in the video.", 0, 40, 0.5, "%", 2],
+  ["perDependent", "Extra buffer per dependent (%)", "Added to the buffer for each dependent (video: 2.5%).", 0, 10, 0.5, "%", 2],
+  ["stress", "Stress test: rate rise (% points)", "The loan must still fit if the rate rises by this much (video: 1).", 0, 4, 0.25, "%", 2],
+  ["consider", "Loan you are considering (optional)", "e.g. the bank's offer. Drives the stress meter. 0 = use the affordable loan.", 0, 30000000, 100000, "₹", 2],
+];
+const PCT = new Set(["rate", "bufferBase", "perDependent", "stress"]);
+const state = { ...RAHUL };
+
+const inr = v => "₹" + Math.round(v).toLocaleString("en-IN");
+const lakh = v => v >= 1e7 ? "₹" + (v / 1e7).toFixed(2) + " crore" : "₹" + (v / 1e5).toFixed(1) + " lakh";
+const fmtField = (id, v) => PCT.has(id) || id === "tenure" || id === "dependents" ? String(v) : Math.round(v).toLocaleString("en-IN");
+
+function buildFields() {
+  for (const [id, label, hint, min, max, step, unit, g] of F) {
+    const host = document.getElementById(g === 1 ? "fields" : "fields2");
+    const div = document.createElement("div");
+    div.className = "field";
+    div.innerHTML = `<div class="row"><label for="n_${id}">${label}</label>
+      <span><span class="pre">${unit === "₹" ? "₹" : ""}</span>
+      <input class="num" id="n_${id}" inputmode="decimal" autocomplete="off" aria-describedby="h_${id}">
+      <span class="pre">${unit !== "₹" ? unit : ""}</span></span></div>
+      <input type="range" id="r_${id}" min="${min}" max="${max}" step="${step}" aria-label="${label}">
+      <div class="hint" id="h_${id}">${hint}</div>`;
+    host.appendChild(div);
+    const num = div.querySelector(".num"), rng = div.querySelector("input[type=range]");
+    rng.addEventListener("input", () => { state[id] = +rng.value; num.value = fmtField(id, state[id]); update(); });
+    num.addEventListener("change", () => {
+      const v = parseFloat(num.value.replace(/[^0-9.]/g, ""));
+      state[id] = isNaN(v) ? 0 : v;
+      rng.value = state[id];
+      num.value = fmtField(id, state[id]);
+      update();
+    });
+  }
+}
+function syncFields() {
+  for (const [id] of F) {
+    document.getElementById("n_" + id).value = fmtField(id, state[id]);
+    document.getElementById("r_" + id).value = state[id];
+  }
+}
+function toEngine(s) {
+  return { income: s.income, spouse: s.spouse, existing: s.existing, household: s.household, dependents: s.dependents,
+    investments: s.investments, emergency: s.emergency, rate: s.rate / 100, tenure: s.tenure, upcoming: s.upcoming,
+    running: s.running, bufferBase: s.bufferBase / 100, perDependent: s.perDependent / 100, stress: s.stress / 100,
+    consider: s.consider };
+}
+
+// animated number tweening
+const shown = {};
+function tween(id, target, fmt) {
+  const el = document.getElementById(id);
+  const from = shown[id] ?? 0;
+  shown[id] = target;
+  const t0 = performance.now(), dur = 550;
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  function step(now) {
+    const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3);
+    el.textContent = fmt(from + (target - from) * e);
+    if (u < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const COLORS = { "Comfortable": "var(--green)", "Stretched": "var(--amber)", "Financially stressed": "var(--red)" };
+const ANGLE = { "Comfortable": -60, "Stretched": 0, "Financially stressed": 62 };
+
+function update() {
+  const x = toEngine(state), r = EMI.compute(x);
+  tween("oLoan", r.affordable, lakh);
+  tween("oMax", r.cap, v => (v < 0 ? "−" : "") + inr(Math.abs(v)));
+  tween("oSurplus", r.surplus, v => (v < 0 ? "−" : "") + inr(Math.abs(v)));
+  tween("oInterest", r.interest, inr);
+  document.getElementById("oRange").textContent = `${inr(r.comfortable[0])} – ${inr(r.comfortable[1])}`;
+  document.getElementById("oLoanS").textContent = r.cap > 0
+    ? `EMI ${inr(r.affordableEmi)} at ${state.rate}% for ${state.tenure} years; it still fits if the rate rises by ${state.stress} point(s). Without the stress test: ${lakh(r.loanToday)}.`
+    : "Your current costs already use all of your income. Reduce costs or existing EMIs before borrowing.";
+  document.getElementById("oInterestS").textContent = `You'd repay ${lakh(r.affordableEmi * r.n)} in total.`;
+  const scale = Math.max(r.cap, 1) * 1.15;
+  document.getElementById("rbFill").style.left = (100 * Math.max(0, r.comfortable[0]) / scale) + "%";
+  document.getElementById("rbFill").style.width = (100 * Math.max(0, r.comfortable[1] - r.comfortable[0]) / scale) + "%";
+  document.getElementById("rbMax").style.left = (100 * Math.max(0, r.cap) / scale) + "%";
+  // stress meter
+  const c = r.consider, lab = c.label;
+  document.getElementById("needle").style.transform = `rotate(${ANGLE[lab]}deg)`;
+  const v = document.getElementById("oVerdict");
+  v.firstChild.textContent = lab;
+  v.style.color = COLORS[lab];
+  const which = state.consider > 0 ? `For a ${lakh(c.loan)} loan` : "For the affordable loan";
+  document.getElementById("oVerdictS").textContent =
+    `${which}: EMI ${inr(c.emi)}; ${c.left0 >= 0 ? "you keep" : "you're short by"} ${inr(Math.abs(c.left0))} a month (incl. buffer). ` +
+    `If the rate rises ${state.stress} point(s): EMI ${inr(c.emiStress)}, ${c.left1 >= 0 ? "you keep" : "short by"} ${inr(Math.abs(c.left1))}.`;
+  // warnings
+  const w = [];
+  if (r.emergencyMonths < 6) w.push(`Your emergency savings cover about ${r.emergencyMonths.toFixed(1)} months of costs and EMIs. Many people aim for at least 6 months; consider building this up before borrowing.`);
+  if (state.consider > 0 && state.consider > r.affordable * 1.0001) w.push(`The loan you're considering is ${lakh(state.consider - r.affordable)} above the estimated affordable loan.`);
+  const warn = document.getElementById("oWarn");
+  warn.style.display = w.length ? "block" : "none";
+  warn.innerHTML = w.map(s => "⚠ " + s).join("<br>");
+  // steps
+  document.getElementById("steps").innerHTML = r.steps.map((s, i) =>
+    `<li class="${i === 4 ? "total" : ""}"><span>${s[0]}${i === 3 ? ` <span class="hint">(buffer ${(r.bufferPct * 100).toFixed(1)}% = ${inr(r.buffer)})</span>` : ""}</span><span>${(s[1] < 0 ? "−" : "") + inr(Math.abs(s[1]))}</span></li>`).join("") +
+    `<li class="total"><span>Step 5 · Stress-tested loan at ${(x.rate * 100 + state.stress).toFixed(2)}%</span><span>${lakh(r.affordable)}</span></li>`;
+}
+
+function why() {
+  document.getElementById("why").innerHTML = `
+  <p><b>Maximum EMI capacity</b> = take-home income − household − upcoming costs − home running costs − existing EMIs − investments − safety buffer.
+    The safety buffer is your chosen % of income plus an extra % for each dependent.</p>
+  <p><b>Estimated affordable loan</b> = the loan whose EMI equals your maximum EMI at <i>today's rate + the stress-test rise</i>, over your tenure
+    (P = EMI × (1 − (1+r)<sup>−n</sup>) ÷ r). Because it is sized at a higher rate, its EMI today is a little below your maximum.</p>
+  <p><b>Comfortable EMI range</b> = today's EMI on loans sized to survive a +2% and a +1% rate rise.</p>
+  <p><b>Monthly surplus after EMI</b> = maximum EMI + safety buffer − EMI on the affordable loan.</p>
+  <p><b>Total interest</b> = EMI × number of months − loan.</p>
+  <p><b>Stress indicator</b> (for the loan you're considering, or the affordable loan): <span class="pill" style="background:#1f4a30;color:#9fe7b4">Comfortable</span>
+    if, after a rate rise, you still keep at least your safety buffer each month; <span class="pill" style="background:#4a3614;color:#ffd08a">Stretched</span>
+    if the EMI fits today but eats into the buffer; <span class="pill" style="background:#4a1f1c;color:#ffb3ab">Financially stressed</span> if the EMI doesn't fit even today
+    (you'd have to cut investments or the buffer). These bands are this tool's definitions, not industry rules.</p>
+  <p><b>EMI formula</b>: EMI = P × r × (1+r)<sup>n</sup> ÷ ((1+r)<sup>n</sup> − 1), r = annual rate ÷ 12, n = months.</p>`;
+}
+
+document.getElementById("btnRahul").addEventListener("click", () => { Object.assign(state, RAHUL); syncFields(); update(); });
+document.getElementById("btnReset").addEventListener("click", () => { Object.assign(state, BLANK); syncFields(); update(); });
+buildFields(); syncFields(); why(); update();
+</script>
+</body>
+</html>
